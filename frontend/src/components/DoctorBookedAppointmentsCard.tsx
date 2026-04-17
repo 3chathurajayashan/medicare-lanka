@@ -62,73 +62,88 @@ export function DoctorBookedAppointmentsCard() {
     }
 
     return (
-        <Card>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white rounded-[24px] border border-[#d2d2d7]/40 shadow-sm overflow-hidden antialiased">
+            {/* Header Section */}
+            <div className="p-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#f5f5f7]">
                 <div>
-                    <div className="text-sm font-semibold tracking-wide text-slate-900">Booked patients</div>
-                    <div className="text-xs text-slate-500">Pending approvals only. Approved/declined items are removed from this list.</div>
+                    <h3 className="text-lg font-semibold tracking-tight text-[#1d1d1f]">Upcoming Requests</h3>
+                    <p className="text-[13px] text-[#86868b] mt-0.5">Review and manage pending patient bookings.</p>
                 </div>
-                <Button variant="secondary" onClick={loadDoctorAppointments} disabled={doctorAppointmentsLoading}>
-                    {doctorAppointmentsLoading ? 'Loading…' : 'Refresh'}
-                </Button>
+                <button 
+                    onClick={loadDoctorAppointments} 
+                    disabled={doctorAppointmentsLoading}
+                    className="text-[13px] font-medium text-[#0066cc] hover:opacity-70 disabled:opacity-40 transition-all flex items-center gap-1.5"
+                >
+                    {doctorAppointmentsLoading ? (
+                        <span className="h-3 w-3 border-2 border-[#0066cc] border-t-transparent rounded-full animate-spin" />
+                    ) : null}
+                    Refresh Queue
+                </button>
             </div>
 
             {doctorAppointmentsError && (
-                <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{doctorAppointmentsError}</div>
+                <div className="mx-6 mt-4 p-4 rounded-xl bg-red-50 text-[13px] text-red-600 font-medium">
+                    {doctorAppointmentsError}
+                </div>
             )}
 
-            <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                    <thead className="hospital-table-head">
+            <div className="overflow-x-auto px-2 pb-2">
+                <table className="w-full text-left border-separate border-spacing-0">
+                    <thead>
                         <tr>
-                            <th className="px-3 py-2 font-semibold">Appointment ID</th>
-                            <th className="px-3 py-2 font-semibold">Patient ID</th>
-                            <th className="px-3 py-2 font-semibold">Slot time</th>
-                            <th className="px-3 py-2 font-semibold">Approval</th>
-                            <th className="px-3 py-2 font-semibold">Actions</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold text-[#86868b] uppercase tracking-wider">Patient & ID</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold text-[#86868b] uppercase tracking-wider">Schedule</th>
+                            <th className="px-4 py-3 text-[11px] font-semibold text-[#86868b] uppercase tracking-wider text-right">Decision</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200">
+                    <tbody className="divide-y divide-[#f5f5f7]">
                         {pendingAppointments.map((a) => (
-                            <tr key={a.id} className="hospital-table-row">
-                                <td className="px-3 py-3 font-mono text-xs text-slate-700">{a.id}</td>
-                                <td className="px-3 py-3 font-mono text-xs text-slate-700">{a.patientId}</td>
-                                <td className="px-3 py-3 font-mono text-xs text-slate-700">{new Date(a.slotTime).toLocaleString()}</td>
-                                <td className="px-3 py-3">
-                                    <span className="text-xs text-slate-500">Pending</span>
+                            <tr key={a.id} className="group transition-colors hover:bg-[#f5f5f7]/50">
+                                <td className="px-4 py-4">
+                                    <div className="text-[14px] font-semibold text-[#1d1d1f]">Patient #{a.patientId}</div>
+                                    <div className="text-[11px] font-mono text-[#86868b] mt-0.5">REF: {a.id}</div>
                                 </td>
-                                <td className="px-3 py-3">
-                                    <div className="flex flex-wrap gap-2">
-                                        <Button
-                                            variant="secondary"
-                                            className="border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                                <td className="px-4 py-4">
+                                    <div className="text-[13px] text-[#424245]">
+                                        {new Date(a.slotTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                                    </div>
+                                    <div className="text-[12px] text-[#86868b]">
+                                        {new Date(a.slotTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                    </div>
+                                </td>
+                                <td className="px-4 py-4 text-right">
+                                    <div className="flex justify-end gap-2">
+                                        <button
                                             onClick={() => updateApproval(a.id, 'APPROVED')}
                                             disabled={doctorAppointmentsLoading || updatingAppointmentId === a.id}
+                                            className="h-8 px-4 rounded-full bg-[#0071e3] text-white text-[12px] font-semibold transition-transform active:scale-95 disabled:opacity-30"
                                         >
-                                            Accept
-                                        </Button>
-                                        <Button
-                                            variant="secondary"
-                                            className="border-rose-200 text-rose-700 hover:bg-rose-50"
+                                            {updatingAppointmentId === a.id ? '...' : 'Accept'}
+                                        </button>
+                                        <button
                                             onClick={() => updateApproval(a.id, 'DECLINED')}
                                             disabled={doctorAppointmentsLoading || updatingAppointmentId === a.id}
+                                            className="h-8 px-4 rounded-full bg-[#f5f5f7] text-[#1d1d1f] text-[12px] font-semibold hover:bg-[#e8e8ed] transition-transform active:scale-95 disabled:opacity-30"
                                         >
-                                            Reject
-                                        </Button>
+                                            Decline
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
                         ))}
-                        {!doctorAppointmentsLoading && pendingAppointments.length === 0 && !doctorAppointmentsError && (
-                            <tr>
-                                <td colSpan={5} className="px-3 py-8 text-center text-slate-500">
-                                    No pending approvals.
-                                </td>
-                            </tr>
-                        )}
                     </tbody>
                 </table>
+
+                {!doctorAppointmentsLoading && pendingAppointments.length === 0 && !doctorAppointmentsError && (
+                    <div className="py-16 flex flex-col items-center justify-center text-center">
+                        <div className="w-12 h-12 bg-[#f5f5f7] rounded-full flex items-center justify-center mb-3">
+                            <svg className="w-6 h-6 text-[#d2d2d7]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <p className="text-[14px] font-medium text-[#1d1d1f]">Your queue is empty</p>
+                        <p className="text-[12px] text-[#86868b]">New requests will appear here as they come in.</p>
+                    </div>
+                )}
             </div>
-        </Card>
+        </div>
     )
 }
